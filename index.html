@@ -272,8 +272,8 @@
         <button class="btn" onclick="calculate()">Check Discount →</button>
       </div>
       <div class="slider-wrap">
-        <div class="slider-labels"><span>0 XP</span><span>2500 XP</span><span>5000+ XP</span></div>
-        <input type="range" id="xpSlider" min="0" max="5000" step="100" value="0" oninput="syncInput()" />
+        <div class="slider-labels"><span>0 XP</span><span>1250 XP</span><span>2500+ XP</span></div>
+        <input type="range" id="xpSlider" min="0" max="2500" step="50" value="0" oninput="syncInput()" />
       </div>
     </div>
 
@@ -289,23 +289,15 @@
   </div>
 
   <script>
-    const TIERS = [
-      { label: "5000+ XP",  min: 5000, max: Infinity, discount: 65000, bar: 100 },
-      { label: "4000 – 4999 XP", min: 4000, max: 4999, discount: 55000, bar: 85 },
-      { label: "3000 – 3999 XP", min: 3000, max: 3999, discount: 45000, bar: 70 },
-      { label: "2000 – 2999 XP", min: 2000, max: 2999, discount: 35000, bar: 54 },
-      { label: "1000 – 1999 XP", min: 1000, max: 1999, discount: 25000, bar: 38 },
-      { label: "500 – 999 XP",   min: 500,  max: 999,  discount: 15000, bar: 23 },
-      { label: "1 – 499 XP",     min: 1,    max: 499,  discount: 5000,  bar: 10 },
-    ];
+    const MAX_DISCOUNT = 25000;
 
-    function getTier(xp) {
-      return TIERS.find(t => xp >= t.min && xp <= t.max) || null;
+    function getDiscount(xp) {
+      return Math.min(xp * 10, MAX_DISCOUNT);
     }
 
     function syncSlider() {
       const val = parseInt(document.getElementById('xpInput').value) || 0;
-      document.getElementById('xpSlider').value = Math.min(val, 5000);
+      document.getElementById('xpSlider').value = Math.min(val, 2500);
     }
 
     function syncInput() {
@@ -326,26 +318,30 @@
         return;
       }
 
-      const tier = getTier(xp);
+      const discount = getDiscount(xp);
       const section = document.getElementById('resultSection');
       section.classList.remove('visible');
 
       setTimeout(() => {
-        if (!tier) {
+        if (xp <= 0) {
           section.innerHTML = `
             <div class="no-discount-card">
               <h3>🎯 Not quite there yet!</h3>
               <p>You need at least <strong>1 XP</strong> to unlock a discount. Earn XP in your program and come back!</p>
             </div>`;
         } else {
+          const isMaxed = discount >= MAX_DISCOUNT;
+          const displayAmount = discount >= 1000
+            ? `₹${(discount/1000).toFixed(discount % 1000 === 0 ? 0 : 1)}K`
+            : `₹${discount}`;
           section.innerHTML = `
             <div class="result-card">
               <div class="congrats">🎉 Scholarship Unlocked!</div>
-              <div class="discount-amount">₹${(tier.discount/1000).toFixed(0)}K</div>
+              <div class="discount-amount">${displayAmount}</div>
               <div class="discount-label">scholarship discount on the Airtribe Gen AI Course</div>
               <div class="xp-pill">
                 <span class="star">⭐</span>
-                ${xp.toLocaleString()} XP earned · ${tier.label}
+                ${xp.toLocaleString()} XP earned${isMaxed ? ' · Max discount reached!' : ''}
               </div>
             </div>`;
         }
